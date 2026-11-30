@@ -21,14 +21,14 @@ Both maintainer comments on the issue point the same way:
 
 Why this one and not the others (sweep on 2026-11-30 of open issues labelled `good first issue` / `help wanted` / `bug`, plus issues with Type=Bug):
 
-| Issue | State | Why not |
-| --- | --- | --- |
-| #1415 Limit repos a user has access to | `good first issue`, 4 comments, unassigned, no PR | **Feature with open design**: kriswest/grovesy want to keep an open "all projects" view (config-controlled) plus a "just show my stuff" filter; andypols proposes "mark project as private" plus that filter. No agreed design to implement yet. |
-| #1919 Push approval links lose their destination after sign-in (Bug) | open PR **#1920** (andypols) | Already taken. |
-| #1931 Diff view WCAG contrast | author: "I'm preparing a PR" | Already taken. |
-| #1705 Deleting/renaming a user leaves grants behind | **elkampu: "I'd like to take this"** (2026-09-04), milestone 2.5.0 | Already claimed; touches all three sink backends. |
-| #1589 authorisedList wildcards | relabelled `enhancement`; jescalada raised licence-approval concerns | Design contested. |
-| #1914 Wildcard push permissions | maintainer asking for opinions | Design open. |
+| Issue                                                                | State                                                                | Why not                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #1415 Limit repos a user has access to                               | `good first issue`, 4 comments, unassigned, no PR                    | **Feature with open design**: kriswest/grovesy want to keep an open "all projects" view (config-controlled) plus a "just show my stuff" filter; andypols proposes "mark project as private" plus that filter. No agreed design to implement yet. |
+| #1919 Push approval links lose their destination after sign-in (Bug) | open PR **#1920** (andypols)                                         | Already taken.                                                                                                                                                                                                                                   |
+| #1931 Diff view WCAG contrast                                        | author: "I'm preparing a PR"                                         | Already taken.                                                                                                                                                                                                                                   |
+| #1705 Deleting/renaming a user leaves grants behind                  | **elkampu: "I'd like to take this"** (2026-09-04), milestone 2.5.0   | Already claimed; touches all three sink backends.                                                                                                                                                                                                |
+| #1589 authorisedList wildcards                                       | relabelled `enhancement`; jescalada raised licence-approval concerns | Design contested.                                                                                                                                                                                                                                |
+| #1914 Wildcard push permissions                                      | maintainer asking for opinions                                       | Design open.                                                                                                                                                                                                                                     |
 
 #1029 is not labelled `bug`, but it is a small, reproducible, testable authorization fix whose direction maintainers already stated, and nobody owns it.
 
@@ -44,14 +44,14 @@ One commit: `fix(db): only let the pusher or an admin cancel a push`.
 
 **`src/db/index.ts` — `canUserCancelPush`** (only caller: `src/service/routes/push.ts`):
 
-| Who | Before | After |
-| --- | --- | --- |
-| Admin (`findUser(user).admin`) | only if on canPush/canAuthorise | **always** |
-| The pusher (`action.user`, case-insensitive, with `pusherVerified`) still on canPush/canAuthorise | yes | yes |
-| The pusher after losing canPush/canAuthorise | no | no |
-| **Another user** on canPush/canAuthorise | **yes** | **no** |
-| Recorded user of a record **without** `pusherVerified` (legacy record; `user` may come from commit data) | yes, if on the repo | **no** (admin only), same as the approve route already does |
-| Push does not exist | no | no |
+| Who                                                                                                      | Before                          | After                                                       |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------- |
+| Admin (`findUser(user).admin`)                                                                           | only if on canPush/canAuthorise | **always**                                                  |
+| The pusher (`action.user`, case-insensitive, with `pusherVerified`) still on canPush/canAuthorise        | yes                             | yes                                                         |
+| The pusher after losing canPush/canAuthorise                                                             | no                              | no                                                          |
+| **Another user** on canPush/canAuthorise                                                                 | **yes**                         | **no**                                                      |
+| Recorded user of a record **without** `pusherVerified` (legacy record; `user` may come from commit data) | yes, if on the repo             | **no** (admin only), same as the approve route already does |
+| Push does not exist                                                                                      | no                              | no                                                          |
 
 - No changes to the route, response messages, DB backends or config. Only `getPush`, `findUser` and `isUserPushAllowed` are used, and all three exist in fs, mongo and postgres, so sink parity is unaffected.
 - `website/docs/configuration/push-identity.md` already says identity decides "whether they may cancel the push later"; no doc change needed.
@@ -64,17 +64,17 @@ One commit: `fix(db): only let the pusher or an admin cancel a push`.
 
 ## 4. What ran, results, and what did not run (Node v22.23.5)
 
-| Command | Result |
-| --- | --- |
-| `npm ci` | **Fails on upstream/main**: `package-lock.json` is out of sync with `package.json` (`Missing: typescript@5.9.3 from lock file`). Unrelated to this fix; a candidate for a separate small contribution. |
-| `CYPRESS_INSTALL_BINARY=0 npm install` | OK. It modified the local `package-lock.json`, which was **not committed**. Cypress binary not installed (download failed in the sandbox). |
-| `npm run build` | OK (generate-config-types + build-ui + build-ts). |
-| Full `npm test` (`vitest --run --config test/vitest.config.ts --dir ./test`) | **134 files passed, 14 skipped; 2123 tests passed, 211 skipped, 0 failed.** |
-| Before/after, `test/testDb.test.ts` + `test/testPush.test.ts` | With `src/db/index.ts` from upstream/main: **5 failed** / 77 passed (exactly the new behaviour cases). With the fix: **82 passed**. |
-| `npm run lint` | 0 errors; 1 pre-existing warning (`cypress/e2e/tagPush.cy.js:65`, `cypress/unsafe-to-chain-command`). |
-| `npm run format:check` | OK. |
-| `npm run check-types` (`tsc`) | OK. |
-| `commitlint` on the commit | OK (the pre-commit hook also ran prettier + eslint on the staged files). |
+| Command                                                                      | Result                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm ci`                                                                     | **Fails on upstream/main**: `package-lock.json` is out of sync with `package.json` (`Missing: typescript@5.9.3 from lock file`). Unrelated to this fix; a candidate for a separate small contribution. |
+| `CYPRESS_INSTALL_BINARY=0 npm install`                                       | OK. It modified the local `package-lock.json`, which was **not committed**. Cypress binary not installed (download failed in the sandbox).                                                             |
+| `npm run build`                                                              | OK (generate-config-types + build-ui + build-ts).                                                                                                                                                      |
+| Full `npm test` (`vitest --run --config test/vitest.config.ts --dir ./test`) | **134 files passed, 14 skipped; 2123 tests passed, 211 skipped, 0 failed.**                                                                                                                            |
+| Before/after, `test/testDb.test.ts` + `test/testPush.test.ts`                | With `src/db/index.ts` from upstream/main: **5 failed** / 77 passed (exactly the new behaviour cases). With the fix: **82 passed**.                                                                    |
+| `npm run lint`                                                               | 0 errors; 1 pre-existing warning (`cypress/e2e/tagPush.cy.js:65`, `cypress/unsafe-to-chain-command`).                                                                                                  |
+| `npm run format:check`                                                       | OK.                                                                                                                                                                                                    |
+| `npm run check-types` (`tsc`)                                                | OK.                                                                                                                                                                                                    |
+| `commitlint` on the commit                                                   | OK (the pre-commit hook also ran prettier + eslint on the staged files).                                                                                                                               |
 
 **Not run:**
 
