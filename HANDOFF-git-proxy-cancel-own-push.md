@@ -222,3 +222,10 @@ gh pr checks --repo finos/git-proxy --watch
 
 - `package-lock.json` on upstream/main is out of sync (`npm ci` fails with `Missing: typescript@5.9.3`). This could be its own small PR or issue.
 - The UI calls `GET /api/v1/push/:id/permissions`, which has no route, so `canCancel`/`canApproveReject` default to `true` (`src/ui/query/usePushPermissionsQuery.ts`) and the buttons are shown to users who then get a 403.
+
+## 10. Update (2026-12-02)
+
+- PR opened as draft: https://github.com/finos/git-proxy/pull/1933
+- EasyCLA reported "UNKNOWN COMMIT AUTHOR": the commit email was not linked to the GitHub account.
+- With Paulo's explicit approval, the commit author was rewritten to the GitHub noreply address and `fix/cancel-own-push` was force-pushed with lease: `4ded45a` → `1cbda3d` (identical tree, author/committer change only).
+- Remaining: Paulo signs the ICLA via the EasyCLA link once the check re-runs (comment `/easycla` on the PR if it does not re-run by itself).
